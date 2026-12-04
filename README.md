@@ -29,7 +29,7 @@
 
 - **Python:** 3.9 или выше
 - **Операционная система:** Windows / macOS / Linux
-- **Библиотеки:** `pygame` (стандартные модули: `math`, `random`, `sys`)
+- **Библиотеки:** Pygame. Версия для установки через pip указана в `requirements.txt`.
 
 ## Установка и запуск
 
@@ -37,31 +37,30 @@
 
 ### 1. Установка зависимостей
 
-**Windows / macOS:**
+**Windows:**
 ```bash
-pip install pygame
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-**Linux (Fedora):**
+**macOS / Linux:**
 ```bash
-sudo dnf install python3-pygame
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
 ```
 
-**Linux (Debian / Ubuntu):**
-```bash
-sudo apt install python3-pygame
-```
+Если для вашей версии Python нет готового пакета Pygame, в Fedora можно установить `python3-pygame` через `dnf`, а в Debian или Ubuntu через `apt`. В этом случае запускайте игру системной командой `python3 main.py`.
 
 ### 2. Запуск программы
 
 **Windows:**
 ```bash
-python main.py
+.venv\Scripts\python.exe main.py
 ```
 
 **macOS / Linux:**
 ```bash
-python3 main.py
+.venv/bin/python main.py
 ```
 
 ### Управление
@@ -82,7 +81,8 @@ asteroids/
 ├── assets.py
 ├── entities.py
 ├── main.py
-└── README.md
+├── README.md
+└── requirements.txt
 ```
 
 **Назначение модулей:**
@@ -92,10 +92,5 @@ asteroids/
 - `main.py` — точка входа и главный контроллер игры `AsteroidsGame` (игровой цикл, обработка событий клавиатуры и мыши, спавн астероидов, проверка столкновений и отрисовка HUD).
 
 ## Пример использования
-
-### Запуск программы
-```bash
-python3 main.py
-```
 
 После запуска откроется окно `900×650` со звездным небом, движущимся полупрозрачным фоном и стартовой заставкой. Нажмите левой кнопкой мыши по прямоугольнику заставки, чтобы начать игру. Используйте стрелки `←` / `→` для вращения, `↑` для ускорения и `Пробел` для стрельбы. При столкновении корабль расходует запасную жизнь и возрождается. Если в момент столкновения запас уже равен нулю, игра возвращается к заставке и сохраняет счёт до начала новой партии.
