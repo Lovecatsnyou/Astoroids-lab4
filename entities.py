@@ -71,10 +71,12 @@ class SpaceObject:
 class Ship(SpaceObject):
     """Космический корабль игрока с инерцией, сопротивлением среды и стрельбой."""
 
-    def __init__(self, idle_image, thrust_image):
+    def __init__(self, idle_image, thrust_image, shield_image):
         self.idle_image = idle_image
         self.thrust_image = thrust_image
+        self.shield_image = shield_image
         self.is_thrusting = False
+        self.protection_steps = 0
         super().__init__(
             x=config.WINDOW_WIDTH / 2,
             y=config.WINDOW_HEIGHT / 2,
@@ -85,8 +87,8 @@ class Ship(SpaceObject):
             angle=90.0,  # При старте нос направлен вверх
         )
 
-    def reset(self):
-        """Возвращает корабль неподвижным в центр экрана."""
+    def reset(self, *, protected=False):
+        """Возвращает корабль в центр экрана и при возрождении включает щит."""
         self.x = config.WINDOW_WIDTH / 2
         self.y = config.WINDOW_HEIGHT / 2
         self.vx = 0.0
@@ -94,6 +96,18 @@ class Ship(SpaceObject):
         self.angle = 90.0
         self.is_thrusting = False
         self.image = self.idle_image
+        self.protection_steps = config.RESPAWN_PROTECTION_STEPS if protected else 0
+
+    @property
+    def is_protected(self):
+        """Показывает, действует ли щит после возрождения."""
+        return self.protection_steps > 0
+
+    def draw(self, surface):
+        """Рисует корабль и защитное кольцо, пока действует щит."""
+        super().draw(surface)
+        if self.is_protected:
+            _draw_wrapped(surface, self.shield_image, self.x, self.y)
 
     def rotate(self, direction):
         """Вращает корабль: direction = 1 (влево) или -1 (вправо)."""
@@ -106,6 +120,7 @@ class Ship(SpaceObject):
 
     def update(self):
         """Применяет ускорение двигателя или замедление от сопротивления среды."""
+        self.protection_steps = max(0, self.protection_steps - 1)
         if self.is_thrusting:
             rad = math.radians(self.angle)
             self.vx += math.cos(rad) * config.SHIP_THRUST

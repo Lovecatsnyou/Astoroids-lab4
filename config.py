@@ -17,6 +17,7 @@ MAX_ASTEROIDS = 12
 ASTEROID_SPAWN_INTERVAL_MS = 1800  # Интервал появления астероидов (мс)
 ASTEROID_SPAWN_INTERVAL_STEPS = ceil(ASTEROID_SPAWN_INTERVAL_MS * UPDATE_HZ / 1000)
 SAFE_SPAWN_RADIUS = 130  # Минимальное расстояние от корабля до нового астероида
+RESPAWN_PROTECTION_STEPS = ceil(0.9 * UPDATE_HZ)  # Щит действует 0,9 секунды
 
 # Параметры динамического фона
 BG_SCROLL_SPEED = 0.8  # Скорость движения слоя влево (px/шаг)
@@ -34,6 +35,7 @@ SHIP_THRUST = 0.25  # Ускорение при включённом двига�
 SHIP_MAX_SPEED = 8.5  # Максимальная скорость корабля (px/шаг)
 SHIP_FRICTION = 0.985  # Доля скорости, сохраняющаяся за шаг без двигателя
 SHIP_STOP_THRESHOLD = 0.05  # Порог полной остановки (px/шаг)
+SHIP_SHIELD_RADIUS = 29  # Радиус видимого защитного кольца (px)
 
 # Параметры ракет
 MISSILE_RADIUS = 4

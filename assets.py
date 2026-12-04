@@ -85,6 +85,17 @@ def create_ship_sprites():
     return idle_surf, thrust_surf
 
 
+def create_ship_shield():
+    """Рисует защитное кольцо, видимое во время возрождения."""
+    radius = config.SHIP_SHIELD_RADIUS
+    size = 2 * radius + 2
+    shield = pygame.Surface((size, size), pygame.SRCALPHA)
+    pygame.draw.circle(
+        shield, (*config.COLOR_ACCENT, 175), shield.get_rect().center, radius, width=2
+    )
+    return shield
+
+
 def create_asteroid_sprite():
     """Создает спрайт астероида неправильной формы с кратерами."""
     size = config.ASTEROID_RADIUS * 2 + 8
@@ -202,6 +213,7 @@ class GameAssets:
         self.static_bg = create_static_background()
         self.dynamic_bg = create_dynamic_background()
         self.ship_idle, self.ship_thrust = create_ship_sprites()
+        self.ship_shield = create_ship_shield()
         self.asteroid = create_asteroid_sprite()
         self.missile = create_missile_sprite()
         self.splash = create_splash_surface()

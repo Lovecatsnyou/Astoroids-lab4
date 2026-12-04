@@ -37,7 +37,9 @@ class AsteroidsGame:
         self.shot_buffer_until = -1
 
         # Игровые сущности
-        self.ship = Ship(self.assets.ship_idle, self.assets.ship_thrust)
+        self.ship = Ship(
+            self.assets.ship_idle, self.assets.ship_thrust, self.assets.ship_shield
+        )
         self.asteroids = []
         self.missiles = []
         self.explosions = []
@@ -175,6 +177,9 @@ class AsteroidsGame:
         ]
 
         # 2. Столкновение корабля с астероидами
+        if self.ship.is_protected:
+            return
+
         for i, asteroid in enumerate(self.asteroids):
             if self.ship.collides_with(asteroid):
                 self.explosions.append(
@@ -185,7 +190,7 @@ class AsteroidsGame:
                     self.end_game()
                 else:
                     self.lives -= 1
-                    self.ship.reset()
+                    self.ship.reset(protected=True)
                 break
 
     def draw(self):
