@@ -28,6 +28,7 @@ class AsteroidsGame:
 
         # Состояние игры
         self.is_playing = False
+        self.is_paused = False
         self.score = config.INITIAL_SCORE
         self.lives = config.INITIAL_LIVES
         self.bg_scroll_x = 0.0
@@ -47,6 +48,7 @@ class AsteroidsGame:
     def start_game(self):
         """Запускает новую игровую сессию после щелчка по заставке."""
         self.is_playing = True
+        self.is_paused = False
         self.score = config.INITIAL_SCORE
         self.lives = config.INITIAL_LIVES
         self.asteroids.clear()
@@ -60,8 +62,14 @@ class AsteroidsGame:
     def end_game(self):
         """Завершает игру и возвращает заставку, сохраняя счет и жизни на экране."""
         self.is_playing = False
+        self.is_paused = False
         self.asteroids.clear()
         self.missiles.clear()
+
+    def set_paused(self, paused):
+        """Переключает паузу и сбрасывает отложенный выстрел."""
+        self.is_paused = paused
+        self.shot_buffer_until = -1
 
     def spawn_asteroid(self):
         """Создаёт астероид в случайной точке на безопасном расстоянии от корабля."""
@@ -77,7 +85,7 @@ class AsteroidsGame:
                 return
 
     def handle_events(self):
-        """Обрабатывает запуск партии, запрос выстрела и закрытие окна."""
+        """Обрабатывает запуск партии, выстрел, паузу и закрытие окна."""
         for event in pygame.event.get():
             if event.type == pygame.QUIT:
                 return False
@@ -87,12 +95,16 @@ class AsteroidsGame:
                 if not self.is_playing and self.splash_rect.collidepoint(event.pos):
                     self.start_game()
 
-            elif (
-                event.type == pygame.KEYDOWN
-                and event.key == pygame.K_SPACE
-                and self.is_playing
-            ):
-                self.shot_buffer_until = self.round_step + config.MISSILE_INPUT_BUFFER_STEPS
+            elif event.type == pygame.WINDOWFOCUSLOST and self.is_playing:
+                self.set_paused(True)
+
+            elif event.type == pygame.KEYDOWN and self.is_playing:
+                if event.key == pygame.K_ESCAPE:
+                    self.set_paused(not self.is_paused)
+                elif event.key == pygame.K_SPACE and not self.is_paused:
+                    self.shot_buffer_until = (
+                        self.round_step + config.MISSILE_INPUT_BUFFER_STEPS
+                    )
 
         return True
 
@@ -144,6 +156,9 @@ class AsteroidsGame:
 
     def advance(self, elapsed_ms):
         """Обновляет игру по прошедшему времени и сохраняет остаток шага."""
+        if self.is_paused:
+            return
+
         elapsed_ms = min(elapsed_ms, config.MAX_FRAME_TIME_MS)
         # Масштабируем миллисекунды, чтобы считать дробные шаги без округления.
         self.update_accumulator += elapsed_ms * config.UPDATE_HZ
@@ -214,6 +229,9 @@ class AsteroidsGame:
         for explosion in self.explosions:
             explosion.draw(self.screen)
 
+        if self.is_paused:
+            self.screen.blit(self.assets.pause_panel, self.splash_rect)
+
         # 3. HUD: жизни и очки (всегда на экране)
         lives_surf = self.hud_font.render(
             f"Жизни: {self.lives}", True, config.COLOR_WHITE
@@ -233,9 +251,11 @@ class AsteroidsGame:
         """Запускает главный цикл приложения."""
         while True:
             elapsed_ms = self.clock.tick(config.RENDER_FPS)
+            was_paused = self.is_paused
             if not self.handle_events():
                 break
-            self.advance(elapsed_ms)
+            if not was_paused:
+                self.advance(elapsed_ms)
             self.draw()
 
         pygame.quit()

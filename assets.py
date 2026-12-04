@@ -168,8 +168,8 @@ def slice_tilesheet(sheet, frame_count, tile_size):
     return frames
 
 
-def create_splash_surface():
-    """Создает прямоугольник заставки, по которому нужно кликнуть для старта."""
+def create_panel(title, subtitle, hint=""):
+    """Создаёт центральную панель с заголовком и подсказками."""
     surface = pygame.Surface(
         (config.SPLASH_WIDTH, config.SPLASH_HEIGHT), pygame.SRCALPHA
     )
@@ -180,19 +180,15 @@ def create_splash_surface():
 
     title_font = pygame.font.SysFont("arial", 44, bold=True)
     sub_font = pygame.font.SysFont("arial", 19)
-    hint_font = pygame.font.SysFont("arial", 15)
-
-    title_text = title_font.render("АСТЕРОИДЫ", True, config.COLOR_WHITE)
-    sub_text = sub_font.render("Нажмите здесь, чтобы начать", True, config.COLOR_ACCENT)
-    hint_text = hint_font.render(
-        "← → вращение   |   ↑ двигатель   |   Пробел — выстрел",
-        True,
-        (185, 195, 215),
-    )
+    title_text = title_font.render(title, True, config.COLOR_WHITE)
+    sub_text = sub_font.render(subtitle, True, config.COLOR_ACCENT)
 
     surface.blit(title_text, title_text.get_rect(center=(rect.centerx, 62)))
     surface.blit(sub_text, sub_text.get_rect(center=(rect.centerx, 122)))
-    surface.blit(hint_text, hint_text.get_rect(center=(rect.centerx, 166)))
+    if hint:
+        hint_font = pygame.font.SysFont("arial", 15)
+        hint_text = hint_font.render(hint, True, (185, 195, 215))
+        surface.blit(hint_text, hint_text.get_rect(center=(rect.centerx, 166)))
     return surface
 
 
@@ -216,7 +212,12 @@ class GameAssets:
         self.ship_shield = create_ship_shield()
         self.asteroid = create_asteroid_sprite()
         self.missile = create_missile_sprite()
-        self.splash = create_splash_surface()
+        self.splash = create_panel(
+            "АСТЕРОИДЫ",
+            "Нажмите здесь, чтобы начать",
+            "← → вращение   |   ↑ двигатель   |   Пробел — выстрел",
+        )
+        self.pause_panel = create_panel("ПАУЗА", "Esc — продолжить")
 
         tilesheet = create_explosion_tilesheet()
         self.explosion_frames = slice_tilesheet(
