@@ -60,11 +60,20 @@ class AsteroidsGame:
         self.shot_buffer_until = -1
 
     def end_game(self):
-        """Завершает игру и возвращает заставку, сохраняя счет и жизни на экране."""
+        """Завершает партию и оставляет взрывы до окончания анимации."""
         self.is_playing = False
         self.is_paused = False
         self.asteroids.clear()
         self.missiles.clear()
+
+    @property
+    def menu_panel(self):
+        """Возвращает видимую панель меню, если по ней можно начать партию."""
+        if self.is_playing or self.explosions:
+            return None
+        if self.lives == 0:
+            return self.assets.game_over_panel
+        return self.assets.splash
 
     def set_paused(self, paused):
         """Переключает паузу и сбрасывает отложенный выстрел."""
@@ -91,8 +100,10 @@ class AsteroidsGame:
                 return False
 
             if event.type == pygame.MOUSEBUTTONDOWN and event.button == 1:
-                # Игру запускает ТОЛЬКО клик внутри прямоугольника заставки
-                if not self.is_playing and self.splash_rect.collidepoint(event.pos):
+                if (
+                    self.splash_rect.collidepoint(event.pos)
+                    and self.menu_panel is not None
+                ):
                     self.start_game()
 
             elif event.type == pygame.WINDOWFOCUSLOST and self.is_playing:
@@ -223,14 +234,12 @@ class AsteroidsGame:
             for asteroid in self.asteroids:
                 asteroid.draw(self.screen)
             self.ship.draw(self.screen)
-        else:
-            self.screen.blit(self.assets.splash, self.splash_rect)
-
         for explosion in self.explosions:
             explosion.draw(self.screen)
 
-        if self.is_paused:
-            self.screen.blit(self.assets.pause_panel, self.splash_rect)
+        panel = self.assets.pause_panel if self.is_paused else self.menu_panel
+        if panel is not None:
+            self.screen.blit(panel, self.splash_rect)
 
         # 3. HUD: жизни и очки (всегда на экране)
         lives_surf = self.hud_font.render(

@@ -168,7 +168,7 @@ def slice_tilesheet(sheet, frame_count, tile_size):
     return frames
 
 
-def create_panel(title, subtitle, hint=""):
+def create_panel(title, subtitle, hint="", *, title_size=44):
     """Создаёт центральную панель с заголовком и подсказками."""
     surface = pygame.Surface(
         (config.SPLASH_WIDTH, config.SPLASH_HEIGHT), pygame.SRCALPHA
@@ -178,7 +178,7 @@ def create_panel(title, subtitle, hint=""):
     pygame.draw.rect(surface, (15, 22, 48, 225), rect, border_radius=16)
     pygame.draw.rect(surface, config.COLOR_ACCENT, rect, width=3, border_radius=16)
 
-    title_font = pygame.font.SysFont("arial", 44, bold=True)
+    title_font = pygame.font.SysFont("arial", title_size, bold=True)
     sub_font = pygame.font.SysFont("arial", 19)
     title_text = title_font.render(title, True, config.COLOR_WHITE)
     sub_text = sub_font.render(subtitle, True, config.COLOR_ACCENT)
@@ -218,6 +218,9 @@ class GameAssets:
             "← → вращение   |   ↑ двигатель   |   Пробел — выстрел",
         )
         self.pause_panel = create_panel("ПАУЗА", "Esc — продолжить")
+        self.game_over_panel = create_panel(
+            "ИГРА ОКОНЧЕНА", "Нажмите, чтобы сыграть снова", title_size=34
+        )
 
         tilesheet = create_explosion_tilesheet()
         self.explosion_frames = slice_tilesheet(
