@@ -8,6 +8,7 @@ import config
 from assets import GameAssets
 from entities import Asteroid, Explosion, Ship, wrapped_distance
 
+
 class AsteroidsGame:
     """Контроллер игры, объединяющий логику, события и отрисовку."""
 
@@ -33,7 +34,7 @@ class AsteroidsGame:
         self.update_accumulator = 0
         self.round_step = 0
         self.next_shot_step = 0
-        self.shot_requested = False
+        self.shot_buffer_until = -1
 
         # Игровые сущности
         self.ship = Ship(self.assets.ship_idle, self.assets.ship_thrust)
@@ -52,7 +53,7 @@ class AsteroidsGame:
         self.ship.reset()
         self.round_step = 0
         self.next_shot_step = 0
-        self.shot_requested = False
+        self.shot_buffer_until = -1
 
     def end_game(self):
         """Завершает игру и возвращает заставку, сохраняя счет и жизни на экране."""
@@ -89,12 +90,12 @@ class AsteroidsGame:
                 and event.key == pygame.K_SPACE
                 and self.is_playing
             ):
-                self.shot_requested = True
+                self.shot_buffer_until = self.round_step + config.MISSILE_INPUT_BUFFER_STEPS
 
         return True
 
-    def handle_continuous_input(self):
-        """Обрабатывает удержание клавиш вращения и двигателя корабля."""
+    def apply_controls(self):
+        """Применяет управление и выпускает ракету, когда пусковая готова."""
         keys = pygame.key.get_pressed()
         if keys[pygame.K_LEFT]:
             self.ship.rotate(1)
@@ -102,6 +103,12 @@ class AsteroidsGame:
             self.ship.rotate(-1)
 
         self.ship.set_thrust(keys[pygame.K_UP])
+
+        wants_shot = keys[pygame.K_SPACE] or self.round_step <= self.shot_buffer_until
+        if wants_shot and self.round_step >= self.next_shot_step:
+            self.missiles.append(self.ship.shoot(self.assets.missile))
+            self.next_shot_step = self.round_step + config.MISSILE_COOLDOWN_STEPS
+            self.shot_buffer_until = -1
 
     def update(self):
         """Выполняет один шаг симуляции."""
@@ -118,12 +125,7 @@ class AsteroidsGame:
             return
 
         self.round_step += 1
-        self.handle_continuous_input()
-        if self.shot_requested:
-            self.shot_requested = False
-            if self.round_step >= self.next_shot_step:
-                self.missiles.append(self.ship.shoot(self.assets.missile))
-                self.next_shot_step = self.round_step + config.MISSILE_COOLDOWN_STEPS
+        self.apply_controls()
 
         if self.round_step % config.ASTEROID_SPAWN_INTERVAL_STEPS == 0:
             self.spawn_asteroid()

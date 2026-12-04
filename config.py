@@ -42,6 +42,8 @@ MISSILE_SPEED = 11.0  # Постоянная скорость полёта ра�
 MISSILE_LIFETIME_STEPS = int(min(WINDOW_WIDTH, WINDOW_HEIGHT) * 0.75 / MISSILE_SPEED)
 MISSILE_COOLDOWN_MS = 220  # Задержка между выстрелами (мс)
 MISSILE_COOLDOWN_STEPS = ceil(MISSILE_COOLDOWN_MS * UPDATE_HZ / 1000)
+MISSILE_INPUT_BUFFER_MS = 100  # Время, в течение которого игра запоминает нажатие
+MISSILE_INPUT_BUFFER_STEPS = ceil(MISSILE_INPUT_BUFFER_MS * UPDATE_HZ / 1000)
 
 # Параметры астероидов
 ASTEROID_RADIUS = 28
